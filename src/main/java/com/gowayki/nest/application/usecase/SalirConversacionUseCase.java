@@ -1,6 +1,7 @@
 package com.gowayki.nest.application.usecase;
 
 import com.gowayki.nest.domain.exception.AccesoDenegadoException;
+import com.gowayki.nest.domain.exception.ConflictoException;
 import com.gowayki.nest.domain.exception.NoAutenticadoException;
 import com.gowayki.nest.domain.model.ConversacionModel;
 import com.gowayki.nest.domain.model.MensajeModel;
@@ -50,6 +51,10 @@ public class SalirConversacionUseCase {
         // administración.
         ConversacionModel conversacion = conversacionRepositoryPort.bloquearParaActualizar(conversacionId)
                 .orElseThrow(() -> new IllegalArgumentException("La conversación no existe."));
+
+        if (Boolean.TRUE.equals(conversacion.getEsProtegido())) {
+            throw new ConflictoException("El grupo de ruta anclado no se puede abandonar.");
+        }
 
         if (!conversacionRepositoryPort.existeParticipante(conversacionId, usuarioId)) {
             throw new AccesoDenegadoException("No formas parte de esta conversación.");

@@ -74,6 +74,14 @@ public class EjecutarEliminacionGrupoUseCase {
         }
 
         ConversacionModel conversacion = conversacionOpt.get();
+        if (Boolean.TRUE.equals(conversacion.getEsProtegido())) {
+            // Defensa en profundidad: aunque exista una solicitud heredada, el
+            // grupo de ruta anclado nunca se purga.
+            eliminacionGrupoPort.marcarCancelada(solicitud.getId(), null, ahora);
+            conversacionRepositoryPort.desmarcarEliminado(conversacionId);
+            mensajeRepositoryPort.desmarcarEliminados(conversacionId);
+            return Optional.empty();
+        }
         if (!sigueAutorizado(conversacion, solicitud.getSolicitadoPor())) {
             // Perdió el permiso (dejó de ser admin o de participar): no se borra
             // y el grupo vuelve a verse para quienes siguen dentro.

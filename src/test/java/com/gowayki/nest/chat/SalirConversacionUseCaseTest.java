@@ -2,6 +2,7 @@ package com.gowayki.nest.chat;
 
 import com.gowayki.nest.application.usecase.SalirConversacionUseCase;
 import com.gowayki.nest.domain.exception.AccesoDenegadoException;
+import com.gowayki.nest.domain.exception.ConflictoException;
 import com.gowayki.nest.domain.model.ConversacionModel;
 import com.gowayki.nest.support.FakeArchivoPendienteRepository;
 import com.gowayki.nest.support.FakeConversacionRepository;
@@ -84,5 +85,22 @@ class SalirConversacionUseCaseTest {
     void salirBloqueaLaConversacionAntesDeTocarLaMembresia() {
         salir.ejecutar(grupoId, ana);
         assertTrue(conversaciones.llamadas.contains("bloquearParaActualizar"));
+    }
+
+    @Test
+    void elGrupoDeRutaAncladoNoSePuedeAbandonar() {
+        UUID anclado = conversaciones.agregar(ConversacionModel.builder()
+                .titulo("GRUPO · SB-1 · Socabaya")
+                .esGrupo(true)
+                .tipoConversacion("GRUPO_RUTA")
+                .claveRuta("SB-1")
+                .esProtegido(true)
+                .createdBy(ana)
+                .createdAt(OffsetDateTime.now())
+                .build(), ana, beto);
+
+        assertThrows(ConflictoException.class, () -> salir.ejecutar(anclado, ana));
+        assertTrue(conversaciones.existeParticipante(anclado, ana));
+        assertTrue(conversaciones.borradas.isEmpty());
     }
 }
