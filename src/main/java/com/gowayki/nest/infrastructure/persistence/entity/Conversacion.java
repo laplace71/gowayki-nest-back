@@ -45,4 +45,9 @@ public class Conversacion {
     /** Soft delete: null mientras el grupo está vivo; fecha de marcado si se eliminó. */
     @Column(name = "eliminado_en")
     private OffsetDateTime eliminadoEn;
+
+    /** Grupo de ruta anclado: no se puede eliminar ni abandonar manualmente. */
+    @Column(name = "es_protegido", nullable = false)
+    @Builder.Default
+    private Boolean esProtegido = false;
 }

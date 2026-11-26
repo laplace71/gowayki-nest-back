@@ -35,5 +35,7 @@ public class ConversacionResponseDto {
     private Boolean eliminacionPendiente;
     /** Cuándo se ejecutará la eliminación definitiva, si está pendiente. */
     private OffsetDateTime eliminacionProgramadaPara;
+    /** Grupo de ruta anclado: la app lo fija arriba y deshabilita "salir". */
+    private Boolean esProtegido;
 }
 

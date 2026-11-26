@@ -124,7 +124,8 @@ public class EliminarCuentaUseCase {
                 conversacionRepositoryPort.promoverAdministradorSiHaceFalta(conversacionId);
             }
 
-            if (conversacionRepositoryPort.contarParticipantes(conversacionId) == 0) {
+            if (!Boolean.TRUE.equals(c.getEsProtegido())
+                    && conversacionRepositoryPort.contarParticipantes(conversacionId) == 0) {
                 List<String> audios = mensajeRepositoryPort.findByConversacionId(conversacionId).stream()
                         .map(MensajeModel::getAudioUrl)
                         .filter(Objects::nonNull)

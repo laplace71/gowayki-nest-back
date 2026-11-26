@@ -22,6 +22,7 @@ public class ConversacionMapper {
                 .createdBy(entity.getCreatedBy() != null ? entity.getCreatedBy().getId() : null)
                 .createdAt(entity.getCreatedAt())
                 .eliminadoEn(entity.getEliminadoEn())
+                .esProtegido(Boolean.TRUE.equals(entity.getEsProtegido()))
                 .build();
     }
 
@@ -38,6 +39,7 @@ public class ConversacionMapper {
                 .claveRuta(model.getClaveRuta())
                 .createdBy(createdBy)
                 .createdAt(model.getCreatedAt())
+                .esProtegido(Boolean.TRUE.equals(model.getEsProtegido()))
                 .build();
     }
 }
