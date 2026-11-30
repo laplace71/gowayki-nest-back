@@ -13,8 +13,8 @@ import java.util.UUID;
  * "Limpiar" un chat es una acción PURAMENTE VISUAL y PERSONAL (regla 1).
  *
  * Guarda una marca de tiempo para ese usuario; no borra mensajes, no cambia la
- * membresía y los demás participantes no notan nada. Si luego llega un mensaje
- * nuevo, la conversación vuelve a aparecer y solo se muestran los posteriores.
+ * membresía y los demás participantes no notan nada. La conversación sigue en
+ * la lista sin mensajes; si llega uno nuevo, solo se muestran los posteriores.
  */
 @Service
 public class LimpiarConversacionUseCase {
