@@ -5,6 +5,7 @@ import com.gowayki.nest.application.usecase.EjecutarEliminacionGrupoUseCase;
 import com.gowayki.nest.application.usecase.ProcesarEliminacionesGrupoUseCase;
 import com.gowayki.nest.application.usecase.SolicitarEliminacionGrupoUseCase;
 import com.gowayki.nest.domain.exception.AccesoDenegadoException;
+import com.gowayki.nest.domain.exception.ConflictoException;
 import com.gowayki.nest.domain.exception.NoAutenticadoException;
 import com.gowayki.nest.domain.model.ConversacionModel;
 import com.gowayki.nest.domain.model.EliminacionGrupoModel;
@@ -207,5 +208,41 @@ class EliminacionGrupoUseCaseTest {
         assertTrue(notificaciones.conversacionesEliminadas.contains(grupoId));
         assertEquals(List.of(creador, admin, miembro), notificaciones.destinatarios.get(0),
                 "Solo se avisa a los participantes del grupo");
+    }
+
+    @Test
+    void elGrupoDeRutaAncladoNoAdmiteSolicitudDeEliminacion() {
+        UUID anclado = conversaciones.agregar(ConversacionModel.builder()
+                .titulo("GRUPO · SB-1 · Socabaya")
+                .esGrupo(true)
+                .tipoConversacion("GRUPO_RUTA")
+                .claveRuta("SB-1")
+                .esProtegido(true)
+                .createdBy(creador)
+                .createdAt(OffsetDateTime.now())
+                .build(), creador, admin, miembro);
+
+        assertThrows(ConflictoException.class, () -> solicitar.ejecutar(anclado, creador));
+        assertTrue(eliminaciones.solicitudes.isEmpty());
+        assertTrue(conversaciones.borradas.isEmpty());
+    }
+
+    @Test
+    void unaSolicitudHeredadaNoPurgaElGrupoAnclado() {
+        UUID anclado = conversaciones.agregar(ConversacionModel.builder()
+                .titulo("GRUPO · SB-1 · Socabaya")
+                .esGrupo(true)
+                .tipoConversacion("GRUPO_RUTA")
+                .claveRuta("SB-1")
+                .esProtegido(true)
+                .createdBy(creador)
+                .createdAt(OffsetDateTime.now())
+                .build(), creador, admin, miembro);
+        UUID solicitudId = eliminaciones.agregarPendiente(anclado, creador, OffsetDateTime.now().minusMinutes(1));
+
+        assertTrue(ejecutar.ejecutar(solicitudId).isEmpty());
+        assertTrue(conversaciones.borradas.isEmpty());
+        assertTrue(eliminaciones.solicitudes.values().stream()
+                .anyMatch(s -> "CANCELADA".equals(s.getEstado())));
     }
 }

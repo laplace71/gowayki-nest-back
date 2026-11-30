@@ -71,6 +71,7 @@ public class ListarConversacionesUsuarioUseCase {
                     .miRol(conversacionRepositoryPort.obtenerRol(c.getId(), usuarioId))
                     .eliminacionPendiente(eliminacionOpt.isPresent())
                     .eliminacionProgramadaPara(eliminacionOpt.map(EliminacionGrupoModel::getEjecutarDespues).orElse(null))
+                    .esProtegido(Boolean.TRUE.equals(c.getEsProtegido()))
                     .build();
         }).toList();
     }

@@ -1,6 +1,7 @@
 package com.gowayki.nest.application.usecase;
 
 import com.gowayki.nest.domain.exception.AccesoDenegadoException;
+import com.gowayki.nest.domain.exception.ConflictoException;
 import com.gowayki.nest.domain.exception.NoAutenticadoException;
 import com.gowayki.nest.domain.model.ConversacionModel;
 import com.gowayki.nest.domain.model.EliminacionGrupoModel;
@@ -49,6 +50,10 @@ public class SolicitarEliminacionGrupoUseCase {
         if (!Boolean.TRUE.equals(conversacion.getEsGrupo())) {
             throw new IllegalArgumentException(
                     "Solo se puede eliminar definitivamente un grupo. Para un chat privado usa ocultar.");
+        }
+
+        if (Boolean.TRUE.equals(conversacion.getEsProtegido())) {
+            throw new ConflictoException("El grupo de ruta anclado no se puede eliminar.");
         }
 
         verificarPermiso(conversacion, solicitanteId);

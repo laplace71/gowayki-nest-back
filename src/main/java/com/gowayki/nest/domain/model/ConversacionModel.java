@@ -26,5 +26,8 @@ public class ConversacionModel {
     private OffsetDateTime createdAt;
     /** Soft delete de la eliminación definitiva del grupo (72 h). */
     private OffsetDateTime eliminadoEn;
+    /** Grupo de ruta anclado: no se puede eliminar ni abandonar manualmente. */
+    @Builder.Default
+    private Boolean esProtegido = false;
 }
 

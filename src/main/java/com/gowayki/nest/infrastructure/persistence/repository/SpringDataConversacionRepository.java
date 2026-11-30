@@ -18,12 +18,6 @@ public interface SpringDataConversacionRepository extends JpaRepository<Conversa
             "WHERE cp.chofer.id = :usuarioId AND c.eliminadoEn IS NULL " +
             "AND NOT EXISTS (SELECT 1 FROM ConversacionUsuarioEstado e " +
             "                WHERE e.id.conversacionId = c.id AND e.id.usuarioId = :usuarioId AND e.oculta = true) " +
-            "AND NOT EXISTS (SELECT 1 FROM ConversacionUsuarioEstado l " +
-            "                WHERE l.id.conversacionId = c.id AND l.id.usuarioId = :usuarioId " +
-            "                  AND l.limpiadoEn IS NOT NULL " +
-            "                  AND NOT EXISTS (SELECT 1 FROM Mensaje m2 " +
-            "                                  WHERE m2.conversacion.id = c.id AND m2.eliminadoEn IS NULL " +
-            "                                    AND m2.createdAt > l.limpiadoEn)) " +
             "ORDER BY c.createdAt DESC")
     List<Conversacion> findByUsuarioId(@Param("usuarioId") UUID usuarioId);
 

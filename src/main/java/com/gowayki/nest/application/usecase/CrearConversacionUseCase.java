@@ -142,6 +142,7 @@ public class CrearConversacionUseCase {
                 .claveRuta(esGrupoRuta ? claveRuta : null)
                 .createdBy(request.getCreatedBy())
                 .createdAt(OffsetDateTime.now())
+                .esProtegido(esGrupoRuta)
                 .build();
 
         ConversacionModel guardado = conversacionRepositoryPort.save(model, participantes);
@@ -222,6 +223,7 @@ public class CrearConversacionUseCase {
                 .claveRuta(clave)
                 .createdBy(usuarioId)
                 .createdAt(OffsetDateTime.now())
+                .esProtegido(true)
                 .build();
         ConversacionModel guardado = conversacionRepositoryPort.save(model, List.of(usuarioId));
         salirDeOtrosGruposRuta(usuarioId, guardado.getId());
@@ -246,6 +248,7 @@ public class CrearConversacionUseCase {
                 .totalMensajes(0)
                 .ultimoMensaje(null)
                 .totalParticipantes(count)
+                .esProtegido(Boolean.TRUE.equals(c.getEsProtegido()))
                 .build();
     }
 
@@ -304,7 +307,10 @@ public class CrearConversacionUseCase {
                 conversacionRepositoryPort.promoverAdministradorSiHaceFalta(c.getId());
             }
 
-            if (conversacionRepositoryPort.contarParticipantes(c.getId()) == 0) {
+            // El grupo anclado se conserva aunque quede vacío: el siguiente
+            // conductor que entre a la subruta lo reutiliza.
+            if (!Boolean.TRUE.equals(c.getEsProtegido())
+                    && conversacionRepositoryPort.contarParticipantes(c.getId()) == 0) {
                 List<String> audios = mensajeRepositoryPort.findByConversacionId(c.getId()).stream()
                         .map(MensajeModel::getAudioUrl)
                         .filter(Objects::nonNull)

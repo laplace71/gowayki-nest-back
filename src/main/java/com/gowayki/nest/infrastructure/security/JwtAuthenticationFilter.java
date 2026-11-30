@@ -36,12 +36,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String ruta = request.getRequestURI();
+        // Las rutas de autenticación son públicas: ni intentamos validar un JWT
+        // ahí, así que un token vencido no puede afectar a /auth/login.
+        return ruta.startsWith("/api/auth/") || ruta.startsWith("/auth/");
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String cabecera = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (cabecera != null && cabecera.startsWith(PREFIJO)) {
-            jwtService.validar(cabecera.substring(PREFIJO.length()).trim())
+            try {
+                jwtService.validar(cabecera.substring(PREFIJO.length()).trim())
                     .ifPresent(identidad -> {
                         // Un token emitido antes de eliminar la cuenta queda
                         // revocado por tokenVersion y por el estado activo.
@@ -63,6 +72,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         contexto.setAuthentication(autenticacion);
                         SecurityContextHolder.setContext(contexto);
                     });
+            } catch (RuntimeException tokenIgnorado) {
+                // Token inválido/vencido: continuar SIN autenticar. Nunca 500
+                // ni respuesta colgada; las rutas públicas siguen funcionando.
+            }
         }
         filterChain.doFilter(request, response);
     }
