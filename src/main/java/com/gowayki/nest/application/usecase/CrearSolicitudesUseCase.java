@@ -91,8 +91,10 @@ public class CrearSolicitudesUseCase {
         OffsetDateTime ahora = OffsetDateTime.now();
         return solicitudPort.guardar(SolicitudRegistroModel.builder()
                 .tipo("CAMBIO_RUTA")
-                .dni("")
-                .nombreCompleto("")
+                .dni(solicitante.getDni() == null ? "" : solicitante.getDni())
+                .nombreCompleto(solicitante.getNombre() == null ? "" : solicitante.getNombre())
+                .telefono(solicitante.getTelefono())
+                .email(solicitante.getEmail())
                 .usuarioId(choferId)
                 .rutaTrabajo(subruta.getNombre())
                 .lineaSolicitadaId(lineaDe(subruta))
